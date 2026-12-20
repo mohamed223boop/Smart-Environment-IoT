@@ -1,0 +1,928 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "tab1",
+        "type": "tab",
+        "label": "Simulateur salles"
+    },
+    {
+        "id": "tab2",
+        "type": "tab",
+        "label": "Projet IoT"
+    },
+    {
+        "id": "broker1",
+        "type": "mqtt-broker",
+        "name": "Mosquitto",
+        "broker": "mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "broker2",
+        "type": "mqtt-broker",
+        "name": "Mosquitto projet",
+        "broker": "mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "dbcfg",
+        "type": "sqlitedb",
+        "db": "/data/iot.db",
+        "mode": "RWC"
+    },
+    {
+        "id": "uibase",
+        "type": "ui-base",
+        "name": "Supervision IoT",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default",
+        "titleBarStyle": "default"
+    },
+    {
+        "id": "uitheme",
+        "type": "ui-theme",
+        "name": "Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094CE",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "uipage",
+        "type": "ui-page",
+        "name": "Supervision",
+        "ui": "uibase",
+        "path": "/supervision",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "uitheme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": ""
+    },
+    {
+        "id": "uig1",
+        "type": "ui-group",
+        "name": "Valeurs actuelles",
+        "page": "uipage",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "uig2",
+        "type": "ui-group",
+        "name": "Historique CO2",
+        "page": "uipage",
+        "width": "12",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "uig3",
+        "type": "ui-group",
+        "name": "Etat des salles et ventilateurs",
+        "page": "uipage",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "uig4",
+        "type": "ui-group",
+        "name": "Alertes et evenements",
+        "page": "uipage",
+        "width": "12",
+        "height": "1",
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "3cc11d24.ff01a2",
+        "type": "comment",
+        "z": "f6f2187d.f17ca8",
+        "name": "WARNING: please check you have started this container with a volume that is mounted to /data\\n otherwise any flow changes are lost when you redeploy or upgrade the container\\n (e.g. upgrade to a more recent node-red docker image).\\n  If you are using named volumes you can ignore this warning.\\n Double click or see info side panel to learn how to start Node-RED in Docker to save your work",
+        "info": "\nTo start docker with a bind mount volume (-v option), for example:\n\n```\ndocker run -it -p 1880:1880 -v /home/user/node_red_data:/data --name mynodered nodered/node-red\n```\n\nwhere `/home/user/node_red_data` is a directory on your host machine where you want to store your flows.\n\nIf you do not do this then you can experiment and redploy flows, but if you restart or upgrade the container the flows will be disconnected and lost. \n\nThey will still exist in a hidden data volume, which can be recovered using standard docker techniques, but that is much more complex than just starting with a named volume as described above.",
+        "x": 350,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "inj2",
+        "type": "inject",
+        "z": "tab2",
+        "name": "Toutes les 5 s",
+        "props": [],
+        "repeat": "5",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "x": 140,
+        "y": 80,
+        "wires": [
+            [
+                "fnsim"
+            ]
+        ]
+    },
+    {
+        "id": "fnsim",
+        "type": "function",
+        "z": "tab2",
+        "name": "Simulateur 3 salles",
+        "func": "let state = context.get('state') || {\n  salle1:{t:22,h:45,co2:600},\n  salle2:{t:24,h:50,co2:700},\n  salle3:{t:21,h:40,co2:550}\n};\nconst msgs = [];\nfor (const id in state) {\n  const s = state[id];\n  s.t   += (Math.random()-0.5)*0.4;\n  s.h   += (Math.random()-0.5)*1.0;\n  s.co2 += (Math.random()-0.5)*40;\n  const boost = global.get('boost_' + id) || 0;\n  if (boost) { s.co2 += boost; global.set('boost_' + id, 0); }\n  if (global.get('vent_' + id) === 'ON') { s.co2 -= 120; }\n  s.t = Math.min(40, Math.max(10, s.t));\n  s.h = Math.min(90, Math.max(10, s.h));\n  s.co2 = Math.min(3000, Math.max(400, s.co2));\n  msgs.push({topic: 'iot/' + id + '/brut', payload: {id: id, timestamp: new Date().toISOString(), temperature: Number(s.t.toFixed(1)), humidite: Number(s.h.toFixed(1)), co2: Math.round(s.co2)}});\n}\ncontext.set('state', state);\nreturn [msgs];",
+        "outputs": 1,
+        "x": 360,
+        "y": 80,
+        "wires": [
+            [
+                "mqttmes"
+            ]
+        ]
+    },
+    {
+        "id": "mqttmes",
+        "type": "mqtt out",
+        "z": "tab2",
+        "name": "Publier mesures",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker2",
+        "x": 600,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "injb",
+        "type": "inject",
+        "z": "tab2",
+        "name": "DEGRADER salle1",
+        "props": [],
+        "repeat": "",
+        "once": false,
+        "topic": "",
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "fnboost"
+            ]
+        ]
+    },
+    {
+        "id": "fnboost",
+        "type": "function",
+        "z": "tab2",
+        "name": "CO2 monte salle1",
+        "func": "global.set('boost_salle1', 1000);\nnode.warn('Degradation salle1 declenchee');\nreturn null;",
+        "outputs": 1,
+        "x": 380,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "minmes",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Recevoir mesures",
+        "topic": "iot/+/mesures",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 260,
+        "wires": [
+            [
+                "fnplat"
+            ]
+        ]
+    },
+    {
+        "id": "fnplat",
+        "type": "function",
+        "z": "tab2",
+        "name": "Plateforme: etats et regles",
+        "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { d = null; }\nconst now = new Date().toISOString();\nif (!d || !d.id || typeof d.co2 !== 'number' || typeof d.temperature !== 'number' || typeof d.humidite !== 'number') {\n  node.warn('Message invalide ignore');\n  return [null, [{topic: 'iot/erreurs', payload: {timestamp: now, erreur: 'message invalide', recu: String(msg.payload)}}]];\n}\nlet etat = 'normal';\nif (d.co2 >= 1500 || d.temperature >= 30 || d.humidite >= 80) etat = 'critique';\nelse if (d.co2 >= 1000 || d.temperature >= 27 || d.humidite >= 70) etat = 'attention';\nconst prev = context.get('etat_' + d.id) || 'normal';\nconst vent = context.get('vent_' + d.id) || 'OFF';\nconst cmds = [];\nconst evts = [];\nif (etat !== prev) {\n  evts.push({topic: 'iot/' + d.id + '/evenements', payload: {id: d.id, timestamp: now, type: etat === 'normal' ? 'retour_normal' : 'alerte', ancien_etat: prev, nouvel_etat: etat, temperature: d.temperature, humidite: d.humidite, co2: d.co2}});\n  context.set('etat_' + d.id, etat);\n}\nlet action = null;\nif (d.co2 >= 1000 && vent === 'OFF') action = 'ON';\nelse if (d.co2 < 800 && vent === 'ON') action = 'OFF';\nif (action) {\n  context.set('vent_' + d.id, action);\n  cmds.push({topic: 'iot/' + d.id + '/commande/ventilation', payload: {id: d.id, timestamp: now, action: action}});\n  evts.push({topic: 'iot/' + d.id + '/evenements', payload: {id: d.id, timestamp: now, type: 'commande_ventilation', action: action, co2: d.co2}});\n}\nreturn [cmds, evts];",
+        "outputs": 2,
+        "x": 400,
+        "y": 260,
+        "wires": [
+            [
+                "mqttcmd"
+            ],
+            [
+                "mqttevt",
+                "dbgevt"
+            ]
+        ]
+    },
+    {
+        "id": "mqttcmd",
+        "type": "mqtt out",
+        "z": "tab2",
+        "name": "Envoyer commande",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker2",
+        "x": 680,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "mqttevt",
+        "type": "mqtt out",
+        "z": "tab2",
+        "name": "Publier evenements",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker2",
+        "x": 690,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "dbgevt",
+        "type": "debug",
+        "z": "tab2",
+        "name": "EVENEMENTS",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "x": 670,
+        "y": 330,
+        "wires": []
+    },
+    {
+        "id": "mincmd",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Actionneur: commande",
+        "topic": "iot/+/commande/ventilation",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 420,
+        "wires": [
+            [
+                "fnact"
+            ]
+        ]
+    },
+    {
+        "id": "fnact",
+        "type": "function",
+        "z": "tab2",
+        "name": "Ventilateur virtuel",
+        "func": "let c;\ntry { c = JSON.parse(msg.payload); } catch (e) { return null; }\nif (!c || !c.id || (c.action !== 'ON' && c.action !== 'OFF')) return null;\nglobal.set('vent_' + c.id, c.action);\nreturn {topic: 'iot/' + c.id + '/actionneur/etat', payload: {id: c.id, timestamp: new Date().toISOString(), ventilation: c.action}};",
+        "outputs": 1,
+        "x": 400,
+        "y": 420,
+        "wires": [
+            [
+                "mqttact"
+            ]
+        ]
+    },
+    {
+        "id": "mqttact",
+        "type": "mqtt out",
+        "z": "tab2",
+        "name": "Retour d'etat",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker2",
+        "x": 630,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "dbinj",
+        "type": "inject",
+        "z": "tab2",
+        "name": "Creer les tables",
+        "props": [],
+        "repeat": "",
+        "once": true,
+        "onceDelay": "3",
+        "topic": "",
+        "x": 1100,
+        "y": 220,
+        "wires": [
+            [
+                "dbcreate"
+            ]
+        ]
+    },
+    {
+        "id": "dbcreate",
+        "type": "function",
+        "z": "tab2",
+        "name": "Ordres CREATE TABLE",
+        "func": "const t1 = 'CREATE TABLE IF NOT EXISTS mesures (id INTEGER PRIMARY KEY AUTOINCREMENT, salle TEXT, horodatage TEXT, temperature REAL, humidite REAL, co2 INTEGER)';\nconst t2 = 'CREATE TABLE IF NOT EXISTS evenements (id INTEGER PRIMARY KEY AUTOINCREMENT, salle TEXT, horodatage TEXT, type TEXT, details TEXT)';\nreturn [[{topic: t1}, {topic: t2}]];",
+        "outputs": 1,
+        "x": 1090,
+        "y": 140,
+        "wires": [
+            [
+                "dbsqlite"
+            ]
+        ]
+    },
+    {
+        "id": "dbsqlite",
+        "type": "sqlite",
+        "z": "tab2",
+        "mydb": "dbcfg",
+        "sqlquery": "msg.topic",
+        "sql": "",
+        "name": "SQLite iot.db",
+        "x": 1330,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dbminm",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "DB: lire mesures",
+        "topic": "iot/+/mesures",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 1100,
+        "y": 320,
+        "wires": [
+            [
+                "dbfnm"
+            ]
+        ]
+    },
+    {
+        "id": "dbfnm",
+        "type": "function",
+        "z": "tab2",
+        "name": "Preparer ligne mesure",
+        "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { return null; }\nif (!d || !d.id || typeof d.co2 !== 'number' || typeof d.temperature !== 'number' || typeof d.humidite !== 'number') return null;\nmsg.params = {$salle: d.id, $horodatage: d.timestamp, $temperature: d.temperature, $humidite: d.humidite, $co2: d.co2};\nreturn msg;",
+        "outputs": 1,
+        "x": 1340,
+        "y": 320,
+        "wires": [
+            [
+                "dbsqlm"
+            ]
+        ]
+    },
+    {
+        "id": "dbsqlm",
+        "type": "sqlite",
+        "z": "tab2",
+        "mydb": "dbcfg",
+        "sqlquery": "prepared",
+        "sql": "INSERT INTO mesures (salle, horodatage, temperature, humidite, co2) VALUES ($salle, $horodatage, $temperature, $humidite, $co2)",
+        "name": "Ecrire mesures",
+        "x": 1590,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dbmine",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "DB: lire evenements",
+        "topic": "iot/+/evenements",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 1110,
+        "y": 400,
+        "wires": [
+            [
+                "dbfne"
+            ]
+        ]
+    },
+    {
+        "id": "dbfne",
+        "type": "function",
+        "z": "tab2",
+        "name": "Preparer ligne evenement",
+        "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { return null; }\nif (!d || !d.id || !d.type) return null;\nmsg.params = {$salle: d.id, $horodatage: d.timestamp, $type: d.type, $details: JSON.stringify(d)};\nreturn msg;",
+        "outputs": 1,
+        "x": 1350,
+        "y": 400,
+        "wires": [
+            [
+                "dbsqle"
+            ]
+        ]
+    },
+    {
+        "id": "dbsqle",
+        "type": "sqlite",
+        "z": "tab2",
+        "mydb": "dbcfg",
+        "sqlquery": "prepared",
+        "sql": "INSERT INTO evenements (salle, horodatage, type, details) VALUES ($salle, $horodatage, $type, $details)",
+        "name": "Ecrire evenements",
+        "x": 1600,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "gwin",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Passerelle: entree brut",
+        "topic": "iot/+/brut",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 1680,
+        "y": 200,
+        "wires": [
+            [
+                "gwfn"
+            ]
+        ]
+    },
+    {
+        "id": "gwfn",
+        "type": "function",
+        "z": "tab2",
+        "name": "Passerelle: filtrage",
+        "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { d = null; }\nconst now = new Date().toISOString();\nif (!d || !d.id || typeof d.temperature !== 'number' || typeof d.humidite !== 'number' || typeof d.co2 !== 'number') {\n  node.warn('Passerelle: message invalide');\n  return [null, {topic: 'iot/erreurs', payload: {timestamp: now, source: 'passerelle', erreur: 'message invalide', recu: String(msg.payload)}}];\n}\nif (d.temperature < -10 || d.temperature > 60 || d.humidite < 0 || d.humidite > 100 || d.co2 < 300 || d.co2 > 5000) {\n  node.warn('Passerelle: valeur aberrante rejetee');\n  return [null, {topic: 'iot/erreurs', payload: {timestamp: now, source: 'passerelle', erreur: 'valeur aberrante', id: d.id}}];\n}\nd.passerelle = 'gw1';\nreturn [{topic: 'iot/' + d.id + '/mesures', payload: d}, null];",
+        "outputs": 2,
+        "x": 1920,
+        "y": 200,
+        "wires": [
+            [
+                "gwout"
+            ],
+            [
+                "gwout"
+            ]
+        ]
+    },
+    {
+        "id": "gwout",
+        "type": "mqtt out",
+        "z": "tab2",
+        "name": "Passerelle: sortie",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker2",
+        "x": 2160,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "dashin",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Dashboard: lire mesures",
+        "topic": "iot/+/mesures",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 1910,
+        "y": 340,
+        "wires": [
+            [
+                "fndash"
+            ]
+        ]
+    },
+    {
+        "id": "fndash",
+        "type": "function",
+        "z": "tab2",
+        "name": "Dashboard: preparer",
+        "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { return null; }\nif (!d || !d.id || typeof d.co2 !== 'number') return null;\nconst txt = d.temperature + ' °C  |  ' + d.humidite + ' %  |  CO2 ' + d.co2 + ' ppm';\nconst out = [null, null, null, null];\nconst i = {salle1: 0, salle2: 1, salle3: 2}[d.id];\nif (i !== undefined) out[i] = {payload: txt};\nout[3] = {topic: d.id, payload: d.co2};\nreturn out;",
+        "outputs": 4,
+        "x": 2150,
+        "y": 340,
+        "wires": [
+            [
+                "uit1"
+            ],
+            [
+                "uit2"
+            ],
+            [
+                "uit3"
+            ],
+            [
+                "uichart"
+            ]
+        ]
+    },
+    {
+        "id": "uit1",
+        "type": "ui-text",
+        "z": "tab2",
+        "group": "uig1",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "name": "",
+        "label": "Salle 1",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 2390,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "uit2",
+        "type": "ui-text",
+        "z": "tab2",
+        "group": "uig1",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "name": "",
+        "label": "Salle 2",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 2390,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "uit3",
+        "type": "ui-text",
+        "z": "tab2",
+        "group": "uig1",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "name": "",
+        "label": "Salle 3",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 2390,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "uichart",
+        "type": "ui-chart",
+        "z": "tab2",
+        "group": "uig2",
+        "name": "CO2",
+        "label": "CO2 (ppm)",
+        "order": 1,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "yAxisLabel": "ppm",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "action": "append",
+        "pointShape": "circle",
+        "pointRadius": 2,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff7f0e",
+            "#2ca02c",
+            "#d62728"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "12",
+        "height": "6",
+        "className": "",
+        "interpolation": "linear",
+        "x": 2380,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dsin1",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Etat: lire mesures",
+        "topic": "iot/+/mesures",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 2620,
+        "y": 220,
+        "wires": [
+            [
+                "fnetat"
+            ]
+        ]
+    },
+    {
+        "id": "dsin2",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Etat: lire ventilateurs",
+        "topic": "iot/+/actionneur/etat",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 2630,
+        "y": 270,
+        "wires": [
+            [
+                "fnetat"
+            ]
+        ]
+    },
+    {
+        "id": "fnetat",
+        "type": "function",
+        "z": "tab2",
+        "name": "Etat salle + ventilation",
+        "func": "const t = msg.topic || '';\nlet d;\ntry { d = JSON.parse(msg.payload); } catch (e) { return null; }\nif (!d || !d.id) return null;\nconst i = ['salle1','salle2','salle3'].indexOf(d.id);\nif (i < 0) return null;\nif (t.endsWith('/mesures')) {\n  if (typeof d.co2 !== 'number' || typeof d.temperature !== 'number' || typeof d.humidite !== 'number') return null;\n  let e = 'normal';\n  if (d.co2 >= 1500 || d.temperature >= 30 || d.humidite >= 80) e = 'CRITIQUE';\n  else if (d.co2 >= 1000 || d.temperature >= 27 || d.humidite >= 70) e = 'attention';\n  context.set('e_' + d.id, e);\n} else if (t.endsWith('/actionneur/etat')) {\n  context.set('v_' + d.id, d.ventilation);\n} else { return null; }\nconst out = [null, null, null];\nout[i] = {payload: 'Etat : ' + (context.get('e_' + d.id) || '?') + '  |  Ventilation : ' + (context.get('v_' + d.id) || 'OFF')};\nreturn out;",
+        "outputs": 3,
+        "x": 2880,
+        "y": 240,
+        "wires": [
+            [
+                "uis1"
+            ],
+            [
+                "uis2"
+            ],
+            [
+                "uis3"
+            ]
+        ]
+    },
+    {
+        "id": "uis1",
+        "type": "ui-text",
+        "z": "tab2",
+        "group": "uig3",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "name": "",
+        "label": "Salle 1",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 3120,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "uis2",
+        "type": "ui-text",
+        "z": "tab2",
+        "group": "uig3",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "name": "",
+        "label": "Salle 2",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 3120,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "uis3",
+        "type": "ui-text",
+        "z": "tab2",
+        "group": "uig3",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "name": "",
+        "label": "Salle 3",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 3120,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "dein",
+        "type": "mqtt in",
+        "z": "tab2",
+        "name": "Alertes: lire evenements",
+        "topic": "iot/+/evenements",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 2640,
+        "y": 360,
+        "wires": [
+            [
+                "fnevt"
+            ]
+        ]
+    },
+    {
+        "id": "fnevt",
+        "type": "function",
+        "z": "tab2",
+        "name": "10 derniers evenements",
+        "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { return null; }\nif (!d || !d.id || !d.type) return null;\nconst l = context.get('lst') || [];\nlet info = '';\nif (d.nouvel_etat) info = d.ancien_etat + ' -> ' + d.nouvel_etat + ' (CO2 ' + d.co2 + ')';\nelse if (d.action) info = 'ventilation ' + d.action + ' (CO2 ' + d.co2 + ')';\nl.unshift({heure: (d.timestamp || '').substring(11, 19), salle: d.id, type: d.type, detail: info});\nif (l.length > 10) l.length = 10;\ncontext.set('lst', l);\nreturn {payload: l};",
+        "outputs": 1,
+        "x": 2890,
+        "y": 360,
+        "wires": [
+            [
+                "uitab"
+            ]
+        ]
+    },
+    {
+        "id": "uitab",
+        "type": "ui-table",
+        "z": "tab2",
+        "group": "uig4",
+        "name": "Alertes",
+        "label": "10 derniers evenements",
+        "order": 1,
+        "width": "12",
+        "height": "6",
+        "maxrows": "10",
+        "passthru": false,
+        "autocols": true,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "x": 3130,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    }
+]
